@@ -1,0 +1,293 @@
+{
+  "info": {
+    "name": "Clinical Rule Engine API",
+    "description": "Complete API collection for the Clinical Rule Engine (CRE) project.\n\nWorkflow:\n1. Create/verify criteria\n2. Create and activate a rule\n3. Submit patient events\n4. Check audit logs and triggered actions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "patientId",
+      "value": "PATIENT-001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Criteria Management",
+      "item": [
+        {
+          "name": "List All Criteria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/criteria", "host": ["{{baseUrl}}"], "path": ["criteria"] }
+          }
+        },
+        {
+          "name": "Get Criteria by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/criteria/1", "host": ["{{baseUrl}}"], "path": ["criteria", "1"] }
+          }
+        },
+        {
+          "name": "Create Criteria - BMI < 18",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"BMI < 18\",\n  \"description\": \"Underweight BMI threshold\",\n  \"fieldName\": \"bmi\",\n  \"operator\": \"LESS_THAN\",\n  \"dataType\": \"NUMBER\",\n  \"value\": \"18\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/criteria", "host": ["{{baseUrl}}"], "path": ["criteria"] }
+          }
+        },
+        {
+          "name": "Create Criteria - Cholesterol > 200",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cholesterol > 200\",\n  \"description\": \"High cholesterol threshold\",\n  \"fieldName\": \"cholesterol\",\n  \"operator\": \"GREATER_THAN\",\n  \"dataType\": \"NUMBER\",\n  \"value\": \"200\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/criteria", "host": ["{{baseUrl}}"], "path": ["criteria"] }
+          }
+        },
+        {
+          "name": "Update Criteria",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"BMI < 18\",\n  \"description\": \"Updated: Underweight BMI threshold\",\n  \"fieldName\": \"bmi\",\n  \"operator\": \"LESS_THAN\",\n  \"dataType\": \"NUMBER\",\n  \"value\": \"18\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/criteria/1", "host": ["{{baseUrl}}"], "path": ["criteria", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rule Management",
+      "item": [
+        {
+          "name": "List All Rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/rules", "host": ["{{baseUrl}}"], "path": ["rules"] }
+          }
+        },
+        {
+          "name": "Get Rule by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/rules/1", "host": ["{{baseUrl}}"], "path": ["rules", "1"] }
+          }
+        },
+        {
+          "name": "Create Rule - Hypertension (AND logic)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"My Hypertension Rule\",\n  \"description\": \"CPT code for patients aged 18-75 with SystolicBP >= 140\",\n  \"logicType\": \"AND\",\n  \"eventType\": \"VITALS\",\n  \"priority\": 10,\n  \"criteriaIds\": [1, 2],\n  \"actions\": [\n    { \"actionType\": \"ADD_CPT_CODE\", \"actionValue\": \"3077F\" },\n    { \"actionType\": \"CREATE_ALERT\", \"actionValue\": \"Hypertension detected - follow up required\" }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/rules", "host": ["{{baseUrl}}"], "path": ["rules"] }
+          }
+        },
+        {
+          "name": "Create Rule - OR logic example",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"High Risk Metabolic\",\n  \"description\": \"Flag patients with high cholesterol OR high HbA1c\",\n  \"logicType\": \"OR\",\n  \"eventType\": \"LAB_RESULT\",\n  \"priority\": 3,\n  \"criteriaIds\": [3, 4],\n  \"actions\": [\n    { \"actionType\": \"CREATE_REFERRAL\", \"actionValue\": \"Endocrinology\" },\n    { \"actionType\": \"CREATE_ALERT\", \"actionValue\": \"Metabolic risk detected\" }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/rules", "host": ["{{baseUrl}}"], "path": ["rules"] }
+          }
+        },
+        {
+          "name": "Activate Rule (id=1)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/rules/1/activate", "host": ["{{baseUrl}}"], "path": ["rules", "1", "activate"] }
+          }
+        },
+        {
+          "name": "Deactivate Rule (id=1)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/rules/1/deactivate", "host": ["{{baseUrl}}"], "path": ["rules", "1", "deactivate"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patient Events",
+      "item": [
+        {
+          "name": "Submit Vitals - MATCHES Hypertension Rule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 202', () => pm.response.to.have.status(202));",
+                  "pm.test('Event published', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.status).to.equal('PUBLISHED');",
+                  "  pm.expect(body.data.eventType).to.equal('VITALS');",
+                  "  pm.collectionVariables.set('lastEventId', body.data.eventId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"data\": {\n    \"age\": 45,\n    \"systolicBP\": 155,\n    \"diastolicBP\": 92,\n    \"heartRate\": 78,\n    \"bmi\": 27.5\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events/vitals", "host": ["{{baseUrl}}"], "path": ["events", "vitals"] }
+          }
+        },
+        {
+          "name": "Submit Vitals - Does NOT match (age 80)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"PATIENT-002\",\n  \"data\": {\n    \"age\": 80,\n    \"systolicBP\": 160,\n    \"diastolicBP\": 95\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events/vitals", "host": ["{{baseUrl}}"], "path": ["events", "vitals"] }
+          }
+        },
+        {
+          "name": "Submit Vitals - Does NOT match (BP too low)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"PATIENT-003\",\n  \"data\": {\n    \"age\": 35,\n    \"systolicBP\": 118,\n    \"diastolicBP\": 75\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events/vitals", "host": ["{{baseUrl}}"], "path": ["events", "vitals"] }
+          }
+        },
+        {
+          "name": "Submit Lab Result - MATCHES HbA1c Rule",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"data\": {\n    \"age\": 52,\n    \"hba1c\": 10.2,\n    \"glucose\": 240,\n    \"cholesterol\": 185\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events/labs", "host": ["{{baseUrl}}"], "path": ["events", "labs"] }
+          }
+        },
+        {
+          "name": "Submit Medication",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"data\": {\n    \"medicationName\": \"Metformin\",\n    \"dosage\": \"500mg\",\n    \"frequency\": \"BID\",\n    \"prescriber\": \"Dr. Smith\"\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events/medications", "host": ["{{baseUrl}}"], "path": ["events", "medications"] }
+          }
+        },
+        {
+          "name": "Submit Encounter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"data\": {\n    \"age\": 62,\n    \"encounterType\": \"OUTPATIENT\",\n    \"diagnosis\": \"Hypertension\",\n    \"provider\": \"Dr. Johnson\"\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events/encounters", "host": ["{{baseUrl}}"], "path": ["events", "encounters"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit & Observability",
+      "item": [
+        {
+          "name": "Get All Audit Logs (page 0)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/audit/logs?page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["audit", "logs"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Audit Logs for Patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/audit/logs/patient/{{patientId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["audit", "logs", "patient", "{{patientId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get All Triggered Actions (page 0)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/audit/actions?page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["audit", "actions"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Triggered Actions for Patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/audit/actions/patient/{{patientId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["audit", "actions", "patient", "{{patientId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
