@@ -6,6 +6,11 @@ A backend-only, metadata-driven **Clinical Rule Engine** built with:
 
 ---
 
+### High Level Overview
+<img width="951" height="445" alt="image" src="https://github.com/user-attachments/assets/f4100234-6eff-48e6-b73f-bf83cbc9ded0" />
+
+---
+
 ## Table of Contents
 1. [Architecture Overview](#architecture-overview)
 2. [Project Structure](#project-structure)
